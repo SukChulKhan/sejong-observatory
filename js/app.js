@@ -229,7 +229,7 @@
           const count = galleries.moon.filter((item) => item.phase === phase.id).length;
           return `
             <a class="phase-card" href="#/moon/${phase.id}">
-              <img src="site-media/phases/${phase.id}.png?v=2" alt="${phase.en}">
+              <img src="site-media/phases/${phase.id}.png?v=3" alt="${phase.en}">
               <strong>${phase.ko}</strong>
               <small>${phase.en} · ${count}장</small>
             </a>
