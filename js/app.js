@@ -82,40 +82,70 @@
     return parts;
   }
 
+  const navGroups = {
+    solar: {
+      routes: ["solar", "sun", "moon", "planets"],
+      items: [
+        { href: "#/sun", label: "Sun" },
+        { href: "#/moon", label: "Moon" },
+        { href: "#/planets", label: "Planets Asteroids Comets" }
+      ]
+    },
+    meteor: {
+      routes: ["meteor", "meteor-monitor", "meteor-results"],
+      items: [
+        { href: "#/meteor-monitor", label: "유성체 감시 카메라(Meteor monitoring system)" },
+        { href: "#/meteor-results", label: "관측 성과(Observation achievements)" }
+      ]
+    },
+    milky: {
+      routes: ["milky", "constellations", "clusters", "nebulae"],
+      items: [
+        { href: "#/constellations", label: "별자리(Constellations)" },
+        { href: "#/clusters", label: "성단(star clusters)" },
+        { href: "#/nebulae", label: "성운(Nebulae)" }
+      ]
+    }
+  };
+
+  function groupForRoute(route) {
+    return Object.keys(navGroups).find((key) => navGroups[key].routes.indexOf(route) !== -1) || "";
+  }
+
   function setActiveNav(route) {
-    nav.querySelectorAll("a").forEach((link) => {
-      link.classList.toggle("active", link.getAttribute("href") === "#/" + route || (route === "" && link.getAttribute("href") === "#/"));
+    const group = groupForRoute(route);
+    nav.querySelectorAll(".nav-main a").forEach((link) => {
+      const href = link.getAttribute("href");
+      const active = href === "#/" + route
+        || (route === "" && href === "#/")
+        || (group && href === "#/" + group);
+      link.classList.toggle("active", active);
     });
+    const sub = document.getElementById("navSub");
+    if (!sub) return;
+    if (!group) {
+      sub.hidden = true;
+      sub.innerHTML = "";
+      return;
+    }
+    sub.hidden = false;
+    sub.innerHTML = navGroups[group].items.map((item) => {
+      const active = item.href === "#/" + route || (route === "moon" && item.href === "#/moon");
+      return `<a href="${item.href}" class="${active ? "active" : ""}">${item.label}</a>`;
+    }).join("");
   }
 
   function renderNav() {
     nav.innerHTML = `
-      <a href="#/">홈</a>
-      <a href="#/instrumentation">세종과학고 천문대 시스템</a>
-      <details>
-        <summary>태양계(Solar system)</summary>
-        <div>
-          <a href="#/sun">Sun</a>
-          <a href="#/moon">Moon</a>
-          <a href="#/planets">Planets Asteroids Comets</a>
-        </div>
-      </details>
-      <details>
-        <summary>유성 관측 시스템(All-sky meteor camera)</summary>
-        <div>
-          <a href="#/meteor-monitor">유성체 감시 카메라(Meteor monitoring system)</a>
-          <a href="#/meteor-results">관측 성과(Observation achievements)</a>
-        </div>
-      </details>
-      <details>
-        <summary>우리은하(Milky Way)</summary>
-        <div>
-          <a href="#/constellations">별자리(Constellations)</a>
-          <a href="#/clusters">성단(star clusters)</a>
-          <a href="#/nebulae">성운(Nebulae)</a>
-        </div>
-      </details>
-      <a href="#/extragalactic">은하 밖 천체(Extragalactic Objects)</a>
+      <div class="nav-main">
+        <a href="#/">홈</a>
+        <a href="#/instrumentation">세종과학고 천문대 시스템</a>
+        <a href="#/solar">태양계(Solar system)</a>
+        <a href="#/meteor">유성 관측 시스템(All-sky meteor camera)</a>
+        <a href="#/milky">우리은하(Milky Way)</a>
+        <a href="#/extragalactic">은하 밖 천체(Extragalactic Objects)</a>
+      </div>
+      <div class="nav-sub" id="navSub" hidden></div>
     `;
   }
 
@@ -213,9 +243,10 @@
     const parts = parseHash();
     const route = parts[0] || "";
     closeLightbox();
-    nav.classList.remove("open");
-    nav.querySelectorAll("details").forEach((menu) => { menu.open = false; });
-    menuBtn.setAttribute("aria-expanded", "false");
+    const keepMenu = window.matchMedia("(max-width: 860px)").matches
+      && (route === "solar" || route === "meteor" || route === "milky");
+    nav.classList.toggle("open", keepMenu);
+    menuBtn.setAttribute("aria-expanded", keepMenu ? "true" : "false");
     setActiveNav(route);
 
     if (!route) {
