@@ -29,7 +29,7 @@
       caption: "돔 시뮬레이터 관제 화면"
     },
     {
-      src: "Observatory Astronomical Instrumentation/CDK20OTA-ASADDM100-CCD-Spectrometer concrete.jpg",
+      src: "Observatory Astronomical Instrumentation/CDK20OTA-ASADDM100-CCD-Spectrometer.webp",
       caption: "주 돔 CDK20 망원경과 냉각 CCD",
       feature: true
     },
